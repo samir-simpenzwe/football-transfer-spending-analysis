@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does Money Buy Trophies? | Football Analytics</title>
+
+<style>
+:root {
+    --navy: #081426;
+    --panel: #11243c;
+    --blue: #245cce;
+    --ice: #8dbdff;
+    --ink: #13243a;
+    --muted: #52647a;
+    --paper: #f3f6fa;
+    --line: #dce4ef;
+}
+
+* { box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+}
+
+body {
+    margin: 0;
+    font: 16px/1.7 system-ui, -apple-system,
+          BlinkMacSystemFont, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+
+a { color: var(--blue); }
+
+a:focus-visible, input:focus-visible {
+    outline: 3px solid #e6a33b;
+    outline-offset: 4px;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1, h2, h3 {
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+h2 { font-size: clamp(2rem, 4vw, 3rem); }
+h3 { font-size: 1.4rem; }
+
+.container {
+    width: min(1160px, 92%);
+    margin: auto;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy);
+    color: white;
+    border-bottom: 1px solid #ffffff20;
+}
+
+.nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 0;
+}
+
+.brand {
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: #dbe8fa;
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+
+.nav-links a:hover { color: var(--ice); }
+
+.hero {
+    background: radial-gradient(
+        ellipse at 85% 30%,
+        #20477c, transparent 58%
+    ), var(--navy);
+    color: white;
+    padding: 90px 0 64px;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.eyebrow {
+    font-size: 0.76rem;
+    letter-spacing: 0.17em;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 18px;
+}
+
+.hero .eyebrow, .dark .eyebrow {
+    color: var(--ice);
+}
+
+h1 {
+    font-size: clamp(3.2rem, 7.5vw, 6.6rem);
+    line-height: 0.98;
+    margin-bottom: 24px;
+}
+
+h1 span { color: var(--ice); }
+
+.hero p {
+    color: #c6d6ea;
+    font-size: 1.15rem;
+    max-width: 650px;
+}
+
+.meta {
+    font-size: 0.85rem !important;
+    color: #a8bed9 !important;
+}
+
+.button {
+    display: inline-block;
+    padding: 12px 19px;
+    border-radius: 8px;
+    background: var(--blue);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin: 5px 8px 5px 0;
+    transition: filter 0.2s;
+}
+
+.button:hover { filter: brightness(1.2); }
+
+.secondary {
+    background: transparent;
+    border: 1px solid #839bb8;
+    color: inherit;
+}
+
+.pitch {
+    width: 100%;
+    height: auto;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: #ffffff24;
+    border: 1px solid #ffffff24;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-top: 55px;
+}
+
+.metric {
+    background: #10233b;
+    padding: 24px;
+}
+
+.metric strong {
+    display: block;
+    color: var(--ice);
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    line-height: 1.2;
+    letter-spacing: -0.06em;
+}
+
+.metric span {
+    font-size: 0.85rem;
+    color: #c6d6ea;
+}
+
+.section {
+    padding: 76px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.intro {
+    font-size: 1.13rem;
+    color: var(--muted);
+    max-width: 800px;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 12px 35px #142c4d08;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+.tag {
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    background: white;
+}
+
+figure { margin: 0; }
+
+figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+figcaption, .small {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+figcaption { margin-top: 14px; }
+
+.callout {
+    border-left: 4px solid var(--blue);
+    padding: 16px 20px;
+    background: #e7effc;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+}
+
+.formula {
+    font-family: Georgia, serif;
+    font-size: clamp(1rem, 2.4vw, 1.4rem);
+    background: #edf2f8;
+    padding: 18px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    margin-bottom: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+th { color: var(--muted); }
+
+.dark {
+    background: var(--navy);
+    color: white;
+}
+
+.dark .intro, .dark .small {
+    color: #bdcce0;
+}
+
+.simulator {
+    background: var(--panel);
+    border: 1px solid #304762;
+    border-radius: 18px;
+    padding: 28px;
+}
+
+.simulator label {
+    display: block;
+    font-weight: 700;
+}
+
+.simulator input {
+    width: 100%;
+    accent-color: var(--ice);
+    margin: 18px 0;
+    cursor: pointer;
+}
+
+.simulator output {
+    display: block;
+    color: var(--ice);
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.06em;
+}
+
+.scale {
+    display: flex;
+    justify-content: space-between;
+    color: #bdcce0;
+    font-size: 0.8rem;
+}
+
+.chart {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.chart text {
+    fill: #c5d5e9;
+    font-size: 11px;
+}
+
+.limits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.limits .card { padding: 22px; }
+
+.limits p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.conclusion {
+    font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -0.035em;
+    max-width: 32ch;
+}
+
+footer {
+    background: var(--navy);
+    color: #c6d6ea;
+    padding: 36px 0;
+}
+
+footer a { color: var(--ice); }
+
+@media (max-width: 800px) {
+    .hero-grid, .split {
+        grid-template-columns: 1fr;
+    }
+
+    .pitch {
+        max-width: 380px;
+        margin: auto;
+    }
+
+    .metrics, .limits {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero { padding-top: 55px; }
+    .section { padding: 50px 0; }
+}
+
+@media (max-width: 480px) {
+    .limits { grid-template-columns: 1fr; }
+
+    .metric, .card, .simulator {
+        padding: 17px;
+    }
+
+    .nav-links { gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav aria-label="Main navigation">
+<div class="container nav-inner">
+    <div class="brand">FOOTBALL / ANALYTICS</div>
+
+    <div class="nav-links">
+        <a href="#methodology">Methodology</a>
+        <a href="#results">Results</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#conclusion">Conclusion</a>
+        <a href="https://github.com/samir-simpenzwe/football-transfer-spending-analysis">
+            GitHub ↗
+        </a>
+    </div>
+</div>
+</nav>
+
+<!-- HERO SECTION -->
+
+<header class="hero">
+<div class="container">
+
+<div class="hero-grid">
+<div>
+    <div class="eyebrow">
+        Academic Research · Football Analytics · 2026
+    </div>
+
+    <h1>Does money<br>buy <span>trophies?</span></h1>
+
+    <p>
+        A Statistical Analysis of Transfer Spending
+        and Sporting Success in European Football.
+    </p>
+
+    <p class="meta">
+        Samir Simpenzwe · Business Economics ·
+        Vrije Universiteit Brussel
+    </p>
+
+    <a class="button" href="#results">
+        Explore the findings ↓
+    </a>
+
+    <a class="button secondary" href="#simulator">
+        Try the model
+    </a>
+</div>
+
+<svg class="pitch" viewBox="0 0 420 340"
+     role="img"
+     aria-label="Decorative football pitch with statistical curve">
+
+    <g fill="none" stroke="#8dbdff"
+       opacity=".35" stroke-width="1.5">
+
+        <rect x="30" y="30" width="360"
+              height="280" rx="8"/>
+
+        <path d="M210 30V310
+                 M30 105H100V235H30
+                 M390 105H320V235H390
+                 M30 140H55V200H30
+                 M390 140H365V200H390"/>
+
+        <circle cx="210" cy="170" r="48"/>
+    </g>
+
+    <path d="M50 270 C140 270 170 245 210 170
+             S285 65 370 65"
+          fill="none" stroke="#8dbdff"
+          stroke-width="5" stroke-linecap="round"/>
+
+    <g fill="#d9eaff">
+        <circle cx="50" cy="270" r="6"/>
+        <circle cx="210" cy="170" r="6"/>
+        <circle cx="370" cy="65" r="6"/>
+    </g>
+</svg>
+</div>
+
+<div class="metrics">
+
+    <div class="metric">
+        <strong>974</strong>
+        <span>Club-season observations</span>
+    </div>
+
+    <div class="metric">
+        <strong>50</strong>
+        <span>Domestic league titles</span>
+    </div>
+
+    <div class="metric">
+        <strong>82%</strong>
+        <span>Titles won by the top spending quartile</span>
+    </div>
+
+    <div class="metric">
+        <strong>+13.19%</strong>
+        <span>Estimated increase in odds per additional €10M</span>
+    </div>
+
+</div>
+</div>
+</header>
+
+<main>
+
+<!-- METHODOLOGY -->
+
+<section class="section" id="methodology">
+<div class="container">
+
+    <div class="eyebrow">01 / Research Design</div>
+
+    <h2>Measuring the relationship between money and success.</h2>
+
+    <p class="intro">
+        Are clubs with higher recorded transfer expenditure
+        more likely to win their domestic league?
+        This study examines the statistical association
+        between financial investment and sporting success,
+        rather than a causal effect.
+    </p>
+
+    <div class="tags">
+        <span class="tag">Premier League</span>
+        <span class="tag">La Liga</span>
+        <span class="tag">Bundesliga</span>
+        <span class="tag">Serie A</span>
+        <span class="tag">Ligue 1</span>
+        <span class="tag">2015/16 – 2024/25</span>
+    </div>
+
+    <div class="split">
+
+        <article class="card">
+            <h3>Data &amp; Preparation</h3>
+
+            <p>
+                Transfermarkt-derived data were combined
+                at club-season level. Of 976 merged
+                observations, two with missing expenditure
+                were excluded, leaving 974 observations
+                and all 50 champions.
+            </p>
+
+            <p>
+                Expenditure measures recorded incoming
+                transfer fees in millions of euros,
+                rather than net spending.
+                The outcome is binary: 1 for a domestic
+                league title and 0 otherwise.
+            </p>
+
+            <a href="https://github.com/dcaribou/transfermarkt-datasets">
+                Original data source ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Two Complementary Methods</h3>
+
+            <p>
+                <b>Empirical probability:</b>
+                clubs are grouped into spending quartiles
+                within each league-season, and observed
+                title frequencies are compared.
+            </p>
+
+            <p>
+                <b>Logistic regression:</b>
+                a binary outcome model estimates how
+                the odds of winning vary with absolute
+                recorded transfer expenditure.
+            </p>
+
+            <a href="https://github.com/samir-simpenzwe/football-transfer-spending-analysis/blob/main/football_transfer_analysis.ipynb">
+                Explore the Python notebook ↗
+            </a>
+        </article>
+
+    </div>
+</div>
+</section>
+
+<!-- EMPIRICAL PROBABILITY -->
+
+<section class="section" id="results">
+<div class="container">
+
+    <div class="eyebrow">02 / Empirical Probability</div>
+
+    <h2>The highest spenders dominate.</h2>
+
+    <div class="split">
+
+        <figure class="card">
+            <img src="figures/figure_1_empirical_probability.png"
+                 alt="Title-winning rates: Q1 1.56%, Q2 0.42%,
+                      Q3 1.69%, Q4 16.73%."
+                 loading="lazy">
+
+            <figcaption>
+                Figure 1. Observed title-winning rates
+                by relative expenditure quartile.
+                <a href="figures/figure_1_empirical_probability.pdf">
+                    View PDF ↗
+                </a>
+            </figcaption>
+        </figure>
+
+        <article>
+
+            <p class="intro">
+                41 of the 50 champions belonged to
+                the highest-spending quartile.
+                Yet only 16.73% of observations in
+                that group resulted in a title.
+            </p>
+
+            <div class="formula">
+                P(title | Q) =
+                Titles in Q / Observations in Q
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quartile</th>
+                        <th>Titles / Observations</th>
+                        <th>Probability</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Q1</td>
+                        <td>4 / 256</td>
+                        <td>1.56%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Q2</td>
+                        <td>1 / 237</td>
+                        <td>0.42%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Q3</td>
+                        <td>4 / 236</td>
+                        <td>1.69%</td>
+                    </tr>
+
+                    <tr>
+                        <td><b>Q4</b></td>
+                        <td>41 / 245</td>
+                        <td><b>16.73%</b></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="callout">
+                <b>3.26 times</b> the overall observed
+                title-winning rate of 5.13%.
+                However, the lower quartiles do not
+                show a consistently increasing pattern.
+            </div>
+
+        </article>
+    </div>
+</div>
+</section>
+
+<!-- LOGISTIC REGRESSION -->
+
+<section class="section">
+<div class="container">
+
+    <div class="eyebrow">03 / Logistic Regression</div>
+
+    <h2>How spending relates to the odds of winning.</h2>
+
+    <div class="split">
+
+        <article>
+
+            <p class="intro">
+                The estimated expenditure coefficient
+                is positive (0.012390).
+                Its conventional p-value is below 0.001,
+                subject to the statistical limitations
+                discussed below.
+            </p>
+
+            <div class="formula">
+                p(x) = 1 /
+                [1 + exp(3.814581 − 0.012390x)]
+            </div>
+
+            <p class="small">
+                x = recorded transfer expenditure
+                in millions of euros.
+                p(x) = fitted probability of winning
+                a domestic league title.
+            </p>
+
+            <div class="callout">
+                <b>+13.19% in odds per additional €10M</b>
+
+                <p>
+                    Calculated as
+                    100 × [exp(10 × 0.012390) − 1].
+                    This is not a percentage-point
+                    increase in probability.
+                </p>
+            </div>
+
+            <p>
+                McFadden pseudo-R² = 0.1369,
+                indicating improved fit relative to
+                the intercept-only model.
+                It does not represent the percentage
+                of variance explained.
+            </p>
+
+        </article>
+
+        <figure class="card">
+
+            <img src="figures/figure_2_logistic_regression.png"
+                 alt="Fitted logistic regression probability curve."
+                 loading="lazy">
+
+            <figcaption>
+                Figure 2. Fitted title-winning
+                probabilities across recorded expenditure.
+                <a href="figures/figure_2_logistic_regression.pdf">
+                    View PDF ↗
+                </a>
+            </figcaption>
+
+        </figure>
+
+    </div>
+</div>
+</section>
+
+<!-- INTERACTIVE SIMULATOR -->
+
+<section class="section dark" id="simulator">
+<div class="container">
+
+    <div class="eyebrow">04 / Interactive Statistical Model</div>
+
+    <h2>Explore the spending curve.</h2>
+
+    <p class="intro">
+        Adjust a club's recorded transfer expenditure
+        to explore how the fitted logistic regression
+        model changes its estimated title-winning
+        probability.
+    </p>
+
+    <div class="split simulator">
+
+        <div>
+
+            <label for="spending">
+                Transfer expenditure:
+                <span id="amount">€100M</span>
+            </label>
+
+            <input id="spending" type="range"
+                   min="0" max="600" step="5" value="100">
+
+            <div class="scale">
+                <span>€0M</span>
+                <span>€300M</span>
+                <span>€600M</span>
+            </div>
+
+            <p class="small" style="margin-top:24px">
+                Estimated title-winning probability
+            </p>
+
+            <output id="probability"
+                    for="spending"
+                    aria-live="polite">
+                7.07%
+            </output>
+
+            <p class="small">
+                Overall observed rate: 5.13%
+            </p>
+
+            <p class="small" id="warning">
+                Model-based estimate, not a validated
+                forecast. Spending alone cannot
+                determine a champion.
+            </p>
+
+        </div>
+
+        <svg class="chart" viewBox="0 0 420 280"
+             role="img"
+             aria-label="Interactive logistic probability curve">
+
+            <g stroke="#344b65" stroke-width="1">
+                <path d="M48 20H400
+                         M48 75H400
+                         M48 130H400
+                         M48 185H400
+                         M48 240H400"/>
+            </g>
+
+            <g text-anchor="end">
+                <text x="40" y="24">100%</text>
+                <text x="40" y="79">75%</text>
+                <text x="40" y="134">50%</text>
+                <text x="40" y="189">25%</text>
+                <text x="40" y="244">0%</text>
+            </g>
+
+            <path d="M48 228.714H400"
+                  stroke="#e9a85b"
+                  stroke-dasharray="5 5"/>
+
+            <path id="curve"
+                  fill="none"
+                  stroke="#8dbdff"
+                  stroke-width="3"/>
+
+            <line id="guide"
+                  stroke="#8dbdff"
+                  stroke-dasharray="4 4"/>
+
+            <circle id="dot" r="6"
+                    fill="#ffffff"
+                    stroke="#8dbdff"
+                    stroke-width="3"/>
+
+            <g text-anchor="middle">
+                <text x="48" y="260">€0M</text>
+                <text x="165.33" y="260">€200M</text>
+                <text x="282.67" y="260">€400M</text>
+                <text x="400" y="260">€600M</text>
+            </g>
+
+        </svg>
+
+    </div>
+
+    <p class="small" style="margin-top:15px">
+        Blue curve: fitted logistic model.
+        Dashed orange line: overall observed probability.
+    </p>
+
+    <noscript>
+        Enable JavaScript to use the simulator.
+        The original fitted curve is available in Figure 2.
+    </noscript>
+
+</div>
+</section>
+
+<!-- LIMITATIONS -->
+
+<section class="section">
+<div class="container">
+
+    <div class="eyebrow">05 / Research Limitations</div>
+
+    <h2>What the numbers cannot tell us.</h2>
+
+    <div class="limits">
+
+        <article class="card">
+            <h3>Association, not causation</h3>
+            <p>
+                Higher expenditure may reflect existing
+                club wealth and strength rather than
+                independently causing success.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Omitted variables</h3>
+            <p>
+                Wages, squad quality, coaching,
+                injuries and management are not
+                included in the model.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Incomplete transfer fees</h3>
+            <p>
+                Undisclosed fees may underestimate
+                spending. Recorded zero does not
+                necessarily mean no expenditure.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>League differences</h3>
+            <p>
+                The pooled regression does not
+                control for differences across
+                leagues and seasons.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Dependent observations</h3>
+            <p>
+                Clubs recur across seasons and
+                only one club wins each league-season,
+                limiting conventional statistical inference.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>No external validation</h3>
+            <p>
+                The model was not tested on unseen
+                data. Estimates at extreme expenditure
+                levels are particularly uncertain.
+            </p>
+        </article>
+
+    </div>
+</div>
+</section>
+
+<!-- CONCLUSION -->
+
+<section class="section" id="conclusion">
+<div class="container">
+
+    <div class="eyebrow">06 / Conclusion</div>
+
+    <p class="conclusion">
+        Money does not guarantee trophies.
+        But higher recorded transfer expenditure
+        is associated with a greater likelihood
+        of winning domestic league titles.
+    </p>
+
+    <p class="intro">
+        Both statistical analyses support this
+        association using the same dataset.
+        Future research could include additional
+        explanatory variables, league and season
+        effects, and out-of-sample validation.
+    </p>
+
+    <a class="button"
+       href="https://github.com/samir-simpenzwe/football-transfer-spending-analysis">
+        Explore the full repository ↗
+    </a>
+
+    <a class="button secondary"
+       href="data/analytical_dataset.csv" download>
+        Download analytical dataset
+    </a>
+
+</div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+<div class="container">
+
+    <b>Samir Simpenzwe</b>
+
+    <p class="small" style="color:#bdcce0">
+        Advanced Mathematics · Business Economics ·
+        Vrije Universiteit Brussel · 2026
+    </p>
+
+    <a href="https://github.com/samir-simpenzwe/football-transfer-spending-analysis">
+        Source code and documentation
+    </a>
+
+    &nbsp;·&nbsp;
+
+    <a href="https://github.com/dcaribou/transfermarkt-datasets">
+        Data source
+    </a>
+
+</div>
+</footer>
+
+<!-- JAVASCRIPT: INTERACTIVE LOGISTIC REGRESSION -->
+
+<script>
+const spending = document.getElementById("spending");
+
+function probability(x) {
+    return 1 / (1 + Math.exp(
+        3.814581 - 0.012390 * x
+    ));
+}
+
+const X = x => 48 + 352 * x / 600;
+const Y = p => 240 - 220 * p;
+
+const points = [];
+
+for (let x = 0; x <= 600; x += 5) {
+    points.push(
+        (x === 0 ? "M" : "L") +
+        " " + X(x) +
+        " " + Y(probability(x))
+    );
+}
+
+document.getElementById("curve")
+    .setAttribute("d", points.join(" "));
+
+function updateSimulator() {
+
+    const x = Number(spending.value);
+    const p = probability(x);
+
+    document.getElementById("amount")
+        .textContent = `€${x}M`;
+
+    document.getElementById("probability")
+        .textContent = `${(100 * p).toFixed(2)}%`;
+
+    const dot = document.getElementById("dot");
+
+    dot.setAttribute("cx", X(x));
+    dot.setAttribute("cy", Y(p));
+
+    const guide = document.getElementById("guide");
+
+    guide.setAttribute("x1", X(x));
+    guide.setAttribute("x2", X(x));
+    guide.setAttribute("y1", 240);
+    guide.setAttribute("y2", Y(p));
+
+    document.getElementById("warning").textContent =
+        x >= 300
+        ? "Caution: very high spending estimates are especially uncertain. This is not a validated forecast."
+        : "Model-based estimate, not a validated forecast. Spending alone cannot determine a champion.";
+}
+
+spending.addEventListener("input", updateSimulator);
+
+updateSimulator();
+</script>
+
+</body>
+</html>
